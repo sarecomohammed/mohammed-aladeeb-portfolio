@@ -6,6 +6,7 @@ import {
   ogImageUrl,
   sitePageFromPathname,
 } from "@/lib/site";
+import { SAME_AS } from "@/lib/social";
 import { useLocale } from "@/i18n/locale";
 
 export function SeoHead() {
@@ -28,11 +29,7 @@ export function SeoHead() {
   const absoluteImage =
     img.startsWith("http") ? img : origin ? `${origin}/profile.png` : "";
 
-  const sameAs = [
-    "https://linkedin.com/in/maladeeb",
-    "https://github.com/mohammedabuain",
-    "https://twitter.com/maladeeb",
-  ];
+  const sameAs = [...SAME_AS];
 
   const personId = `${canonical || enUrl}#person`;
 

@@ -1,38 +1,31 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Briefcase,
   Building2,
   Calendar,
   ChevronDown,
   MapPin,
-} from 'lucide-react';
-import { useLocale, type Messages } from '@/i18n/locale';
+} from "lucide-react";
+import { useLocale, type Messages } from "@/i18n/locale";
+import { useRegisterSection } from "@/context/SceneProgressContext";
+import { gsap, prefersReducedMotion, PLAY_ONCE } from "@/lib/gsapSafe";
 
-gsap.registerPlugin(ScrollTrigger);
+type ExperienceCopy = Messages["experience"];
+type ExperienceItem = ExperienceCopy["items"][number];
 
-type ExperienceCopy = Messages['experience'];
-type ExperienceItem = ExperienceCopy['items'][number];
-
-function CompanyMark({
-  exp,
-}: {
-  exp: ExperienceItem;
-}) {
+function CompanyMark({ exp }: { exp: ExperienceItem }) {
   const companyName = exp.company;
   const logoSrc = exp.logo;
   const logoAlt = exp.logoAlt || companyName;
-  const monogram =
-    exp.monogram || companyName.slice(0, 2).toUpperCase();
+  const monogram = exp.monogram || companyName.slice(0, 2).toUpperCase();
 
   if (logoSrc) {
     return (
-      <div className="shrink-0 w-12 h-12 lg:w-14 lg:h-14 bg-white border border-red-900/30 flex items-center justify-center overflow-hidden p-1.5">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-white p-1.5 lg:h-14 lg:w-14">
         <img
           src={logoSrc}
           alt={logoAlt}
-          className="max-w-full max-h-full object-contain"
+          className="max-h-full max-w-full object-contain"
           loading="lazy"
           decoding="async"
         />
@@ -42,12 +35,10 @@ function CompanyMark({
 
   return (
     <div
-      className="shrink-0 w-12 h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-red-950/80 to-[#121212] border border-red-600/40 flex items-center justify-center"
+      className="flex h-12 w-12 shrink-0 items-center justify-center border border-arch/40 bg-elevated lg:h-14 lg:w-14"
       aria-hidden="true"
     >
-      <span className="text-red-400 font-display text-lg lg:text-xl tracking-wider">
-        {monogram}
-      </span>
+      <span className="font-display text-lg text-arch lg:text-xl">{monogram}</span>
     </div>
   );
 }
@@ -69,21 +60,13 @@ function ExperienceCard({
     Boolean(exp.featuredProject);
 
   return (
-    <div className="card-dark p-6 lg:p-8 group hover:border-red-600/50 transition-all duration-300">
-      <div
-        className={`flex gap-4 mb-5 ${
-          isEven ? 'lg:flex-row-reverse' : ''
-        }`}
-      >
+    <div className="card-glass p-6 lg:p-8">
+      <div className={`mb-5 flex gap-4 ${isEven ? "lg:flex-row-reverse" : ""}`}>
         <CompanyMark exp={exp} />
-        <div
-          className={`min-w-0 flex-1 ${
-            isEven ? 'lg:text-end' : ''
-          }`}
-        >
+        <div className={`min-w-0 flex-1 ${isEven ? "lg:text-end" : ""}`}>
           <div
-            className={`flex flex-wrap items-center gap-2 mb-2 ${
-              isEven ? 'lg:justify-end' : ''
+            className={`mb-2 flex flex-wrap items-center gap-2 ${
+              isEven ? "lg:justify-end" : ""
             }`}
           >
             {exp.companyUrl ? (
@@ -91,46 +74,46 @@ function ExperienceCard({
                 href={exp.companyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-red-500 hover:text-red-400 transition-colors"
+                className="inline-flex items-center gap-2 text-arch transition-colors hover:text-arch-hover"
               >
-                <Building2 className="w-5 h-5 shrink-0" />
-                <span className="font-semibold text-lg">{exp.company}</span>
+                <Building2 className="h-5 w-5 shrink-0" />
+                <span className="text-lg font-semibold">{exp.company}</span>
               </a>
             ) : (
-              <span className="inline-flex items-center gap-2 text-red-500">
-                <Building2 className="w-5 h-5 shrink-0" />
-                <span className="font-semibold text-lg">{exp.company}</span>
+              <span className="inline-flex items-center gap-2 text-arch">
+                <Building2 className="h-5 w-5 shrink-0" />
+                <span className="text-lg font-semibold">{exp.company}</span>
               </span>
             )}
           </div>
 
-          <h3 className="text-xl lg:text-2xl font-bold text-white mb-3 font-display leading-snug">
+          <h3 className="mb-3 font-display text-xl leading-snug text-ink lg:text-2xl">
             {exp.role}
           </h3>
 
           <div
-            className={`flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500 ${
-              isEven ? 'lg:justify-end' : ''
+            className={`flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-muted ${
+              isEven ? "lg:justify-end" : ""
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 shrink-0 text-red-600/80" />
+              <Calendar className="h-4 w-4 shrink-0 text-arch/80" />
               <span>
                 {exp.period}
-                <span className="text-gray-600 mx-1.5">·</span>
+                <span className="mx-1.5 text-ink-muted/70">·</span>
                 {exp.duration}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 shrink-0 text-red-600/80" />
+              <MapPin className="h-4 w-4 shrink-0 text-arch/80" />
               <span>
                 {exp.location}
-                <span className="text-gray-600 mx-1.5">·</span>
+                <span className="mx-1.5 text-ink-muted/70">·</span>
                 {exp.workMode}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 shrink-0 text-red-600/80" />
+              <Briefcase className="h-4 w-4 shrink-0 text-arch/80" />
               <span>
                 {copy.employmentLabel}: {exp.employmentType}
               </span>
@@ -139,19 +122,17 @@ function ExperienceCard({
         </div>
       </div>
 
-      <p className="text-gray-300 text-sm lg:text-base leading-relaxed mb-4">
+      <p className="mb-4 text-sm leading-relaxed text-ink-secondary lg:text-base">
         {exp.summary}
       </p>
 
       <div
-        className={`flex flex-wrap gap-2 mb-4 ${
-          isEven ? 'lg:justify-end' : ''
-        }`}
+        className={`mb-4 flex flex-wrap gap-2 ${isEven ? "lg:justify-end" : ""}`}
       >
         {exp.highlights.map((highlight) => (
           <span
             key={highlight}
-            className="px-3 py-1 bg-red-950/30 border border-red-600/30 text-red-400 text-xs locale-uppercase-nav"
+            className="border border-arch/30 bg-arch/10 px-3 py-1 text-xs text-arch locale-uppercase-nav"
           >
             {highlight}
           </span>
@@ -159,19 +140,17 @@ function ExperienceCard({
       </div>
 
       {exp.skills.length > 0 && (
-        <div className={`mb-4 ${isEven ? 'lg:text-end' : ''}`}>
-          <p className="text-xs text-gray-500 locale-uppercase-nav mb-2">
+        <div className={`mb-4 ${isEven ? "lg:text-end" : ""}`}>
+          <p className="mb-2 text-xs text-ink-muted locale-uppercase-nav">
             {copy.skillsLabel}
           </p>
           <div
-            className={`flex flex-wrap gap-2 ${
-              isEven ? 'lg:justify-end' : ''
-            }`}
+            className={`flex flex-wrap gap-2 ${isEven ? "lg:justify-end" : ""}`}
           >
             {exp.skills.map((skill) => (
               <span
                 key={skill}
-                className="px-2.5 py-1 border border-white/10 text-gray-400 text-xs"
+                className="border border-white/10 px-2.5 py-1 text-xs text-ink-secondary"
               >
                 {skill}
               </span>
@@ -185,17 +164,17 @@ function ExperienceCard({
           <div
             id={panelId}
             hidden={!open}
-            className="border-t border-red-900/30 pt-4 mt-2 space-y-4"
+            className="mt-2 space-y-4 border-t border-white/10 pt-4"
           >
             {exp.featuredProject && (
-              <div className="bg-red-950/20 border border-red-600/20 p-4">
-                <p className="text-xs text-red-400 locale-uppercase-nav mb-2">
+              <div className="border border-arch/20 bg-arch/10 p-4">
+                <p className="mb-2 text-xs text-arch locale-uppercase-nav">
                   {copy.projectLabel}
                 </p>
-                <p className="text-white font-semibold mb-2">
+                <p className="mb-2 font-semibold text-ink">
                   {exp.featuredProject.name}
                 </p>
-                <p className="text-gray-400 text-sm leading-relaxed">
+                <p className="text-sm leading-relaxed text-ink-secondary">
                   {exp.featuredProject.description}
                 </p>
               </div>
@@ -204,7 +183,7 @@ function ExperienceCard({
             {exp.body.map((paragraph, paragraphIndex) => (
               <p
                 key={`${exp.id}-body-${paragraphIndex}`}
-                className="text-gray-400 text-sm lg:text-base leading-relaxed"
+                className="text-sm leading-relaxed text-ink-secondary lg:text-base"
               >
                 {paragraph}
               </p>
@@ -212,16 +191,16 @@ function ExperienceCard({
 
             {exp.achievements.length > 0 && (
               <div>
-                <p className="text-xs text-gray-500 locale-uppercase-nav mb-3">
+                <p className="mb-3 text-xs text-ink-muted locale-uppercase-nav">
                   {copy.achievementsLabel}
                 </p>
                 <ul className="space-y-2">
                   {exp.achievements.map((item, achievementIndex) => (
                     <li
                       key={`${exp.id}-achievement-${achievementIndex}`}
-                      className="flex gap-3 text-sm text-gray-400 leading-relaxed"
+                      className="flex gap-3 text-sm leading-relaxed text-ink-secondary"
                     >
-                      <span className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-red-600" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-arch" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -235,14 +214,14 @@ function ExperienceCard({
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((value) => !value)}
-            className={`mt-4 inline-flex items-center gap-2 text-sm text-red-500 hover:text-red-400 transition-colors locale-uppercase-nav ${
-              isEven ? 'lg:ms-auto lg:flex' : ''
+            className={`mt-4 inline-flex items-center gap-2 text-sm text-arch transition-colors hover:text-arch-hover locale-uppercase-nav ${
+              isEven ? "lg:ms-auto lg:flex" : ""
             }`}
           >
             {open ? copy.readLess : copy.readMore}
             <ChevronDown
-              className={`w-4 h-4 transition-transform duration-300 ${
-                open ? 'rotate-180' : ''
+              className={`h-4 w-4 transition-transform duration-300 ${
+                open ? "rotate-180" : ""
               }`}
             />
           </button>
@@ -254,7 +233,8 @@ function ExperienceCard({
 
 const Experience = () => {
   const { messages } = useLocale();
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const register = useRegisterSection("experience");
+  const sectionRef = useRef<HTMLElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -262,7 +242,14 @@ const Experience = () => {
   const experiences = messages.experience.items;
   const expCopy = messages.experience;
 
+  const setRefs = (el: HTMLElement | null) => {
+    sectionRef.current = el;
+    register(el);
+  };
+
   useEffect(() => {
+    if (prefersReducedMotion()) return;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         titleRef.current,
@@ -273,8 +260,8 @@ const Experience = () => {
           duration: 0.6,
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
+            start: "top 80%",
+            toggleActions: PLAY_ONCE,
           },
         },
       );
@@ -285,59 +272,55 @@ const Experience = () => {
         {
           scaleY: 1,
           duration: 1.2,
-          ease: 'power2.out',
+          ease: "power2.out",
           scrollTrigger: {
             trigger: timelineRef.current,
-            start: 'top 80%',
-            end: 'bottom 20%',
+            start: "top 80%",
+            end: "bottom 20%",
             scrub: 1,
           },
         },
       );
 
-      const cards = timelineRef.current?.querySelectorAll('.experience-card');
-      if (cards) {
-        cards.forEach((card, index) => {
-          const isEven = index % 2 === 0;
-          gsap.fromTo(
-            card,
-            { x: isEven ? -80 : 80, opacity: 0 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.6,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top 85%',
-                toggleActions: 'play none none reverse',
-              },
+      const cards = timelineRef.current?.querySelectorAll(".experience-card");
+      cards?.forEach((card, index) => {
+        const isEven = index % 2 === 0;
+        gsap.fromTo(
+          card,
+          { x: isEven ? -80 : 80, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 85%",
+              toggleActions: PLAY_ONCE,
             },
-          );
-        });
-      }
+          },
+        );
+      });
 
-      const dots = timelineRef.current?.querySelectorAll('.timeline-dot');
-      if (dots) {
-        dots.forEach((dot, index) => {
-          gsap.fromTo(
-            dot,
-            { scale: 0, opacity: 0 },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.4,
-              delay: index * 0.1,
-              ease: 'back.out(2)',
-              scrollTrigger: {
-                trigger: dot,
-                start: 'top 85%',
-                toggleActions: 'play none none reverse',
-              },
+      const dots = timelineRef.current?.querySelectorAll(".timeline-dot");
+      dots?.forEach((dot, index) => {
+        gsap.fromTo(
+          dot,
+          { scale: 0, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            delay: index * 0.1,
+            ease: "back.out(2)",
+            scrollTrigger: {
+              trigger: dot,
+              start: "top 85%",
+              toggleActions: PLAY_ONCE,
             },
-          );
-        });
-      }
+          },
+        );
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -345,28 +328,27 @@ const Experience = () => {
 
   return (
     <section
-      ref={sectionRef}
+      ref={setRefs}
       id="experience"
-      className="relative min-h-screen w-full py-24 lg:py-32 bg-[#050505]"
+      className="relative z-10 min-h-screen w-full bg-section/40 py-24 lg:py-32"
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-red-950/5 to-transparent" />
-
-      <div className="relative z-10 section-padding max-w-[1800px] mx-auto">
-        <div className="text-center mb-16 lg:mb-24">
-          <h2 ref={titleRef} className="heading-lg text-white inline-block">
+      <div className="section-padding relative z-10 mx-auto max-w-[1800px]">
+        <div className="mb-16 text-center lg:mb-24">
+          <h2 ref={titleRef} className="heading-lg inline-block text-ink">
             {expCopy.titleLine1}
-            <span className="block text-red-600">{expCopy.titleLine2}</span>
+            <span className="block text-arch">{expCopy.titleLine2}</span>
           </h2>
-          <div className="w-24 h-1 bg-red-600 mx-auto mt-6" />
+          <div className="accent-underline" />
         </div>
 
         <div ref={timelineRef} className="relative">
           <div
             ref={lineRef}
-            className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-red-600 via-red-600/50 to-transparent origin-top -translate-x-1/2"
+            className="absolute start-1/2 top-0 bottom-0 hidden w-px origin-top -translate-x-1/2 bg-gradient-to-b from-arch via-arch/50 to-transparent lg:block rtl:translate-x-1/2"
           />
 
-          <div className="lg:hidden absolute left-4 top-0 bottom-0 w-px bg-gradient-to-b from-red-600 via-red-600/50 to-transparent" />
+          {/* Logical start-4 so Arabic mobile timeline aligns on the right */}
+          <div className="absolute start-4 top-0 bottom-0 w-px bg-gradient-to-b from-arch via-arch/50 to-transparent lg:hidden" />
 
           <div className="space-y-12 lg:space-y-0">
             {experiences.map((exp, index) => {
@@ -375,23 +357,19 @@ const Experience = () => {
                 <div
                   key={exp.id}
                   className={`relative lg:grid lg:grid-cols-2 lg:gap-16 ${
-                    index !== 0 ? 'lg:mt-12' : ''
+                    index !== 0 ? "lg:mt-12" : ""
                   }`}
                 >
-                  <div className="timeline-dot absolute left-4 lg:left-1/2 w-4 h-4 bg-red-600 rounded-full border-4 border-[#050505] -translate-x-1/2 top-6 z-10 shadow-[0_0_20px_rgba(255,0,0,0.5)]" />
+                  <div className="timeline-dot absolute start-4 top-6 z-10 h-4 w-4 -translate-x-1/2 rounded-full border-4 border-canvas bg-arch shadow-[0_0_20px_rgba(229,72,77,0.5)] lg:start-1/2 rtl:translate-x-1/2" />
 
                   <div
                     className={`experience-card ms-12 lg:ms-0 ${
                       isEven
-                        ? 'lg:pe-16 lg:text-end'
-                        : 'lg:col-start-2 lg:ps-16'
+                        ? "lg:pe-16 lg:text-end"
+                        : "lg:col-start-2 lg:ps-16"
                     }`}
                   >
-                    <ExperienceCard
-                      exp={exp}
-                      isEven={isEven}
-                      copy={expCopy}
-                    />
+                    <ExperienceCard exp={exp} isEven={isEven} copy={expCopy} />
                   </div>
                 </div>
               );

@@ -55,6 +55,13 @@ export default defineConfig(({ mode }) => {
             "ar/who-is-mohammed-al-adeeb/index.html",
           ),
         },
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules/three") || id.includes("@react-three")) {
+              return "three-vendor";
+            }
+          },
+        },
       },
     },
   };

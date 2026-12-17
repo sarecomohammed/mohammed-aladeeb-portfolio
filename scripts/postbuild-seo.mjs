@@ -1,6 +1,6 @@
 /**
  * After `vite build`: inject absolute origin into HTML, write sitemap.xml and robots.txt.
- * Set VITE_SITE_URL (no trailing slash), e.g. VITE_SITE_URL=https://example.com npm run build
+ * Set VITE_SITE_URL (no trailing slash), e.g. VITE_SITE_URL=https://mohammed-aladeeb-portfolio.pages.dev npm run build
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +24,7 @@ function walkHtml(dir, files = []) {
 const originRaw =
   process.env.VITE_SITE_URL?.trim() ||
   process.env.SITE_URL?.trim() ||
-  "https://example.com";
+  "https://mohammed-aladeeb-portfolio.pages.dev";
 const origin = originRaw.replace(/\/+$/, "");
 
 function injectSiteUrl(html) {

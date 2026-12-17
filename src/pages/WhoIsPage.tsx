@@ -43,6 +43,11 @@ const WhoIsPage = () => {
 
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      gsap.set(".whois-fade", { clearProps: "all", opacity: 1, y: 0 });
+      return;
+    }
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".whois-fade",
@@ -55,7 +60,7 @@ const WhoIsPage = () => {
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top 85%",
-            toggleActions: "play none none reverse",
+            toggleActions: "play none none none",
           },
         },
       );
