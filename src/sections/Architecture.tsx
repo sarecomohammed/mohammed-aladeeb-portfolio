@@ -85,7 +85,7 @@ const Architecture = () => {
               >
                 <p className="tech-label mb-2 text-accent-cyan">{card.title}</p>
                 {card.metric ? (
-                  <p className="mb-3 font-display text-2xl text-ink">
+                  <p className="ltr-metric mb-3 font-display text-2xl text-ink">
                     {card.metric}
                   </p>
                 ) : null}

@@ -101,7 +101,7 @@ const Hero = () => {
                   key={stat.label}
                   className="glass-panel rounded-xl px-4 py-3"
                 >
-                  <p className="font-display text-xl text-ink sm:text-2xl">
+                  <p className="ltr-metric font-display text-xl text-ink sm:text-2xl">
                     {stat.value}
                   </p>
                   <p className="text-sm text-ink-muted">{stat.label}</p>

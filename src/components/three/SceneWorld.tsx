@@ -49,8 +49,8 @@ export function SceneWorld() {
       case "weps":
         targetX = subjectOffsetX * 0.85;
         targetY = 0.1;
-        camZ = 5.4;
-        camY = 0.5;
+        camZ = 5.0;
+        camY = 0.55;
         break;
       case "architecture":
         targetX = subjectOffsetX * 0.7;

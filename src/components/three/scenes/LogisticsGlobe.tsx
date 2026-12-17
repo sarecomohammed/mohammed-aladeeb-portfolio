@@ -19,18 +19,10 @@ function latLonToVec(lat: number, lon: number, r: number) {
   );
 }
 
-function createArc(
-  start: THREE.Vector3,
-  end: THREE.Vector3,
-  segments = 48,
-): Float32Array {
+function createCurve(start: THREE.Vector3, end: THREE.Vector3) {
   const mid = start.clone().add(end).multiplyScalar(0.5);
-  mid.normalize().multiplyScalar(start.length() * 1.45);
-  const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-  const pts = curve.getPoints(segments);
-  const arr = new Float32Array(pts.length * 3);
-  pts.forEach((p, i) => arr.set([p.x, p.y, p.z], i * 3));
-  return arr;
+  mid.normalize().multiplyScalar(start.length() * 1.72);
+  return new THREE.QuadraticBezierCurve3(start, mid, end);
 }
 
 const HUBS: { lat: number; lon: number; label: string }[] = [
@@ -43,19 +35,96 @@ const HUBS: { lat: number; lon: number; label: string }[] = [
   { lat: 25.2854, lon: 51.531, label: "Doha" },
 ];
 
+function ShippingArc({
+  curve,
+  intensity,
+  reducedMotion,
+  delay,
+}: {
+  curve: THREE.QuadraticBezierCurve3;
+  intensity: number;
+  reducedMotion: boolean;
+  delay: number;
+}) {
+  const pulse = useRef<THREE.Mesh>(null);
+  const tubeMat = useRef<THREE.MeshStandardMaterial>(null);
+  const glowMat = useRef<THREE.MeshBasicMaterial>(null);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (tubeMat.current) {
+      tubeMat.current.emissiveIntensity =
+        (0.85 + Math.sin(t * 2.2 + delay) * 0.35) * intensity;
+      tubeMat.current.opacity = (0.72 + Math.sin(t * 1.6 + delay) * 0.18) * intensity;
+    }
+    if (glowMat.current) {
+      glowMat.current.opacity =
+        (0.22 + Math.sin(t * 1.8 + delay) * 0.1) * intensity;
+    }
+    if (pulse.current && !reducedMotion) {
+      const u = ((t * 0.28 + delay * 0.17) % 1 + 1) % 1;
+      const p = curve.getPoint(u);
+      pulse.current.position.copy(p);
+      const scale = 0.9 + Math.sin(t * 6 + delay) * 0.25;
+      pulse.current.scale.setScalar(scale);
+    }
+  });
+
+  return (
+    <group>
+      {/* Soft glow tube underneath */}
+      <mesh>
+        <tubeGeometry args={[curve, 80, 0.065, 12, false]} />
+        <meshBasicMaterial
+          ref={glowMat}
+          color={SCENE_COLORS.amber}
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Bright primary route tube */}
+      <mesh>
+        <tubeGeometry args={[curve, 80, 0.032, 14, false]} />
+        <meshStandardMaterial
+          ref={tubeMat}
+          color="#FFD56A"
+          emissive={SCENE_COLORS.amber}
+          emissiveIntensity={2.4}
+          transparent
+          opacity={1}
+          roughness={0.15}
+          metalness={0.5}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Traveling pulse */}
+      <mesh ref={pulse}>
+        <sphereGeometry args={[0.09, 16, 16]} />
+        <meshStandardMaterial
+          color="#FFF8D6"
+          emissive={SCENE_COLORS.amber}
+          emissiveIntensity={4}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function LogisticsGlobe({
   intensity = 1,
   reducedMotion = false,
 }: LogisticsGlobeProps) {
   const group = useRef<THREE.Group>(null);
-  const arcsRef = useRef<THREE.Group>(null);
+  const yemenGlow = useRef<THREE.Mesh>(null);
 
-  const { hubs, arcs, yemen } = useMemo(() => {
+  const { hubs, curves, yemen } = useMemo(() => {
     const r = 1.55;
     const yemenPos = latLonToVec(15.3694, 44.191, r);
     const hubPts = HUBS.map((h) => latLonToVec(h.lat, h.lon, r));
-    const arcGeoms = hubPts.slice(1).map((p) => createArc(p, yemenPos));
-    return { hubs: hubPts, arcs: arcGeoms, yemen: yemenPos };
+    const arcCurves = hubPts.slice(1).map((p) => createCurve(p, yemenPos));
+    return { hubs: hubPts, curves: arcCurves, yemen: yemenPos };
   }, []);
 
   useFrame((state) => {
@@ -64,24 +133,35 @@ export function LogisticsGlobe({
     if (!reducedMotion) {
       group.current.rotation.y = t * 0.08;
     }
-    if (arcsRef.current) {
-      arcsRef.current.children.forEach((child, i) => {
-        const mat = (child as THREE.Line).material as THREE.LineBasicMaterial;
-        mat.opacity =
-          (0.35 + Math.sin(t * 1.8 + i) * 0.25) * intensity;
-      });
+    if (yemenGlow.current) {
+      const pulse = 1 + Math.sin(t * 2.4) * 0.18;
+      yemenGlow.current.scale.setScalar(pulse);
+      const mat = yemenGlow.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = (0.28 + Math.sin(t * 2.4) * 0.12) * intensity;
     }
   });
 
   return (
     <group ref={group} scale={1.05}>
+      <pointLight
+        position={[yemen.x * 1.2, yemen.y * 1.2, yemen.z * 1.2]}
+        color={SCENE_COLORS.amber}
+        intensity={2.2 * intensity}
+        distance={6}
+      />
+      <pointLight
+        position={[yemen.x, yemen.y, yemen.z]}
+        color={SCENE_COLORS.accent}
+        intensity={1.6 * intensity}
+        distance={4}
+      />
       <mesh>
-        <sphereGeometry args={[1.55, 48, 48]} />
+        <sphereGeometry args={[1.55, 40, 40]} />
         <meshBasicMaterial
           color={SCENE_COLORS.cyan}
           wireframe
           transparent
-          opacity={0.18 * intensity}
+          opacity={0.12 * intensity}
         />
       </mesh>
       <mesh>
@@ -95,10 +175,16 @@ export function LogisticsGlobe({
         />
       </mesh>
 
-      {/* Latitude rings */}
       {[0.5, 1.0, 1.35].map((ry, i) => (
         <mesh key={ry} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[Math.sqrt(1.55 ** 2 - (ry - 0.75) ** 2) || 1.2, 0.004, 6, 64]} />
+          <torusGeometry
+            args={[
+              Math.sqrt(1.55 ** 2 - (ry - 0.75) ** 2) || 1.2,
+              0.004,
+              6,
+              64,
+            ]}
+          />
           <meshBasicMaterial
             color={SCENE_COLORS.cyan}
             transparent
@@ -107,36 +193,39 @@ export function LogisticsGlobe({
         </mesh>
       ))}
 
-      <group ref={arcsRef}>
-        {arcs.map((positions, i) => (
-          <line key={i}>
-            <bufferGeometry>
-              <bufferAttribute
-                attach="attributes-position"
-                args={[positions, 3]}
-              />
-            </bufferGeometry>
-            <lineBasicMaterial
-              color={SCENE_COLORS.amber}
-              transparent
-              opacity={0.55}
-            />
-          </line>
-        ))}
-      </group>
+      {curves.map((curve, i) => (
+        <ShippingArc
+          key={i}
+          curve={curve}
+          intensity={intensity}
+          reducedMotion={reducedMotion}
+          delay={i}
+        />
+      ))}
 
       {hubs.map((p, i) => (
         <mesh key={i} position={p}>
-          <sphereGeometry args={[i === 0 ? 0.06 : 0.035, 12, 12]} />
+          <sphereGeometry args={[i === 0 ? 0.11 : 0.048, 16, 16]} />
           <meshStandardMaterial
-            color={i === 0 ? SCENE_COLORS.accent : SCENE_COLORS.amber}
+            color={i === 0 ? SCENE_COLORS.accent : "#FFD56A"}
             emissive={i === 0 ? SCENE_COLORS.accent : SCENE_COLORS.amber}
-            emissiveIntensity={i === 0 ? 0.9 : 0.55}
+            emissiveIntensity={i === 0 ? 2.4 : 1.45}
+            toneMapped={false}
           />
         </mesh>
       ))}
 
-      {/* Operational nodes orbit near Yemen */}
+      {/* Yemen luminous halo */}
+      <mesh ref={yemenGlow} position={yemen}>
+        <sphereGeometry args={[0.22, 20, 20]} />
+        <meshBasicMaterial
+          color={SCENE_COLORS.accent}
+          transparent
+          opacity={0.42}
+          depthWrite={false}
+        />
+      </mesh>
+
       {["Customers", "Operations", "Pricing", "Invoicing"].map((label, i) => {
         const a = (i / 4) * Math.PI * 2;
         const pos = yemen
@@ -152,11 +241,12 @@ export function LogisticsGlobe({
           );
         return (
           <mesh key={label} position={pos}>
-            <octahedronGeometry args={[0.05, 0]} />
+            <octahedronGeometry args={[0.055, 0]} />
             <meshStandardMaterial
               color={SCENE_COLORS.cyan}
               emissive={SCENE_COLORS.cyan}
-              emissiveIntensity={0.6}
+              emissiveIntensity={0.85}
+              toneMapped={false}
             />
           </mesh>
         );

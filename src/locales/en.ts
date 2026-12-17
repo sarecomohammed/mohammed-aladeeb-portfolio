@@ -165,6 +165,8 @@ const messages = {
     viewOrbital: "3D Orbital",
     viewGrid: "Grid",
     viewLabel: "View mode",
+    previous: "Previous project",
+    next: "Next project",
     close: "Close",
     explore: "Inspect",
     items: [

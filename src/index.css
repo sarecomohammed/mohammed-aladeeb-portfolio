@@ -260,6 +260,12 @@
 }
 
 @layer utilities {
+  .ltr-metric {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
   .text-primary-soft {
     color: var(--text-primary);
   }

@@ -167,6 +167,8 @@ const messages: Messages = {
     viewOrbital: "مدار ثلاثي الأبعاد",
     viewGrid: "شبكة",
     viewLabel: "وضع العرض",
+    previous: "المشروع السابق",
+    next: "المشروع التالي",
     close: "إغلاق",
     explore: "استعرض",
     items: [
