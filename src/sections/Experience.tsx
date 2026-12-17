@@ -1,10 +1,256 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Building2, Calendar, MapPin } from 'lucide-react';
-import { useLocale } from '@/i18n/locale';
+import {
+  Briefcase,
+  Building2,
+  Calendar,
+  ChevronDown,
+  MapPin,
+} from 'lucide-react';
+import { useLocale, type Messages } from '@/i18n/locale';
 
 gsap.registerPlugin(ScrollTrigger);
+
+type ExperienceCopy = Messages['experience'];
+type ExperienceItem = ExperienceCopy['items'][number];
+
+function CompanyMark({
+  exp,
+}: {
+  exp: ExperienceItem;
+}) {
+  const companyName = exp.company;
+  const logoSrc = exp.logo;
+  const logoAlt = exp.logoAlt || companyName;
+  const monogram =
+    exp.monogram || companyName.slice(0, 2).toUpperCase();
+
+  if (logoSrc) {
+    return (
+      <div className="shrink-0 w-12 h-12 lg:w-14 lg:h-14 bg-white border border-red-900/30 flex items-center justify-center overflow-hidden p-1.5">
+        <img
+          src={logoSrc}
+          alt={logoAlt}
+          className="max-w-full max-h-full object-contain"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="shrink-0 w-12 h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-red-950/80 to-[#121212] border border-red-600/40 flex items-center justify-center"
+      aria-hidden="true"
+    >
+      <span className="text-red-400 font-display text-lg lg:text-xl tracking-wider">
+        {monogram}
+      </span>
+    </div>
+  );
+}
+
+function ExperienceCard({
+  exp,
+  isEven,
+  copy,
+}: {
+  exp: ExperienceItem;
+  isEven: boolean;
+  copy: ExperienceCopy;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const hasExpandable =
+    exp.body.length > 0 ||
+    exp.achievements.length > 0 ||
+    Boolean(exp.featuredProject);
+
+  return (
+    <div className="card-dark p-6 lg:p-8 group hover:border-red-600/50 transition-all duration-300">
+      <div
+        className={`flex gap-4 mb-5 ${
+          isEven ? 'lg:flex-row-reverse' : ''
+        }`}
+      >
+        <CompanyMark exp={exp} />
+        <div
+          className={`min-w-0 flex-1 ${
+            isEven ? 'lg:text-end' : ''
+          }`}
+        >
+          <div
+            className={`flex flex-wrap items-center gap-2 mb-2 ${
+              isEven ? 'lg:justify-end' : ''
+            }`}
+          >
+            {exp.companyUrl ? (
+              <a
+                href={exp.companyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-red-500 hover:text-red-400 transition-colors"
+              >
+                <Building2 className="w-5 h-5 shrink-0" />
+                <span className="font-semibold text-lg">{exp.company}</span>
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-2 text-red-500">
+                <Building2 className="w-5 h-5 shrink-0" />
+                <span className="font-semibold text-lg">{exp.company}</span>
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-xl lg:text-2xl font-bold text-white mb-3 font-display leading-snug">
+            {exp.role}
+          </h3>
+
+          <div
+            className={`flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500 ${
+              isEven ? 'lg:justify-end' : ''
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 shrink-0 text-red-600/80" />
+              <span>
+                {exp.period}
+                <span className="text-gray-600 mx-1.5">·</span>
+                {exp.duration}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 shrink-0 text-red-600/80" />
+              <span>
+                {exp.location}
+                <span className="text-gray-600 mx-1.5">·</span>
+                {exp.workMode}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase className="w-4 h-4 shrink-0 text-red-600/80" />
+              <span>
+                {copy.employmentLabel}: {exp.employmentType}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-gray-300 text-sm lg:text-base leading-relaxed mb-4">
+        {exp.summary}
+      </p>
+
+      <div
+        className={`flex flex-wrap gap-2 mb-4 ${
+          isEven ? 'lg:justify-end' : ''
+        }`}
+      >
+        {exp.highlights.map((highlight) => (
+          <span
+            key={highlight}
+            className="px-3 py-1 bg-red-950/30 border border-red-600/30 text-red-400 text-xs locale-uppercase-nav"
+          >
+            {highlight}
+          </span>
+        ))}
+      </div>
+
+      {exp.skills.length > 0 && (
+        <div className={`mb-4 ${isEven ? 'lg:text-end' : ''}`}>
+          <p className="text-xs text-gray-500 locale-uppercase-nav mb-2">
+            {copy.skillsLabel}
+          </p>
+          <div
+            className={`flex flex-wrap gap-2 ${
+              isEven ? 'lg:justify-end' : ''
+            }`}
+          >
+            {exp.skills.map((skill) => (
+              <span
+                key={skill}
+                className="px-2.5 py-1 border border-white/10 text-gray-400 text-xs"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {hasExpandable && (
+        <>
+          <div
+            id={panelId}
+            hidden={!open}
+            className="border-t border-red-900/30 pt-4 mt-2 space-y-4"
+          >
+            {exp.featuredProject && (
+              <div className="bg-red-950/20 border border-red-600/20 p-4">
+                <p className="text-xs text-red-400 locale-uppercase-nav mb-2">
+                  {copy.projectLabel}
+                </p>
+                <p className="text-white font-semibold mb-2">
+                  {exp.featuredProject.name}
+                </p>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {exp.featuredProject.description}
+                </p>
+              </div>
+            )}
+
+            {exp.body.map((paragraph, paragraphIndex) => (
+              <p
+                key={`${exp.id}-body-${paragraphIndex}`}
+                className="text-gray-400 text-sm lg:text-base leading-relaxed"
+              >
+                {paragraph}
+              </p>
+            ))}
+
+            {exp.achievements.length > 0 && (
+              <div>
+                <p className="text-xs text-gray-500 locale-uppercase-nav mb-3">
+                  {copy.achievementsLabel}
+                </p>
+                <ul className="space-y-2">
+                  {exp.achievements.map((item, achievementIndex) => (
+                    <li
+                      key={`${exp.id}-achievement-${achievementIndex}`}
+                      className="flex gap-3 text-sm text-gray-400 leading-relaxed"
+                    >
+                      <span className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-red-600" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((value) => !value)}
+            className={`mt-4 inline-flex items-center gap-2 text-sm text-red-500 hover:text-red-400 transition-colors locale-uppercase-nav ${
+              isEven ? 'lg:ms-auto lg:flex' : ''
+            }`}
+          >
+            {open ? copy.readLess : copy.readMore}
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-300 ${
+                open ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 
 const Experience = () => {
   const { messages } = useLocale();
@@ -14,6 +260,7 @@ const Experience = () => {
   const lineRef = useRef<HTMLDivElement>(null);
 
   const experiences = messages.experience.items;
+  const expCopy = messages.experience;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -96,8 +343,6 @@ const Experience = () => {
     return () => ctx.revert();
   }, [experiences]);
 
-  const expCopy = messages.experience;
-
   return (
     <section
       ref={sectionRef}
@@ -126,11 +371,9 @@ const Experience = () => {
           <div className="space-y-12 lg:space-y-0">
             {experiences.map((exp, index) => {
               const isEven = index % 2 === 0;
-              const periodLabel =
-                index === 0 ? expCopy.periodPresent : expCopy.periodPrevious;
               return (
                 <div
-                  key={`${exp.company}-${index}`}
+                  key={exp.id}
                   className={`relative lg:grid lg:grid-cols-2 lg:gap-16 ${
                     index !== 0 ? 'lg:mt-12' : ''
                   }`}
@@ -144,57 +387,11 @@ const Experience = () => {
                         : 'lg:col-start-2 lg:ps-16'
                     }`}
                   >
-                    <div className="card-dark p-6 lg:p-8 group hover:border-red-600/50 transition-all duration-300">
-                      <div
-                        className={`flex flex-col sm:flex-row sm:items-center gap-3 mb-4 ${
-                          isEven ? 'lg:flex-row-reverse' : ''
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 text-red-500">
-                          <Building2 className="w-5 h-5 shrink-0" />
-                          <span className="font-semibold text-lg">
-                            {exp.company}
-                          </span>
-                        </div>
-                        <div
-                          className={`flex flex-wrap items-center gap-4 text-sm text-gray-500 ${
-                            isEven ? 'lg:ml-auto' : ''
-                          }`}
-                        >
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4 shrink-0" />
-                            {periodLabel}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-4 h-4 shrink-0" />
-                            {exp.location}
-                          </span>
-                        </div>
-                      </div>
-
-                      <h3 className="text-xl lg:text-2xl font-bold text-white mb-3 font-display">
-                        {exp.role}
-                      </h3>
-
-                      <p className="text-gray-400 text-sm lg:text-base leading-relaxed mb-4">
-                        {exp.description}
-                      </p>
-
-                      <div
-                        className={`flex flex-wrap gap-2 ${
-                          isEven ? 'lg:justify-end' : ''
-                        }`}
-                      >
-                        {exp.highlights.map((highlight, hIndex) => (
-                          <span
-                            key={hIndex}
-                            className="px-3 py-1 bg-red-950/30 border border-red-600/30 text-red-400 text-xs locale-uppercase-nav"
-                          >
-                            {highlight}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <ExperienceCard
+                      exp={exp}
+                      isEven={isEven}
+                      copy={expCopy}
+                    />
                   </div>
                 </div>
               );
