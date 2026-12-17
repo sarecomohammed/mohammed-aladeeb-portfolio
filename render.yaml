@@ -1,0 +1,28 @@
+# Render Blueprint: Static Site — https://render.com/docs/blueprint-spec
+#
+# تشخيص سريع: إذا ظهر في السجل "Running './dist'" أو WEB_CONCURRENCY فالخدمة
+# مُعدّة كـ Web Service (Node) وليست Static. ./dist مجلد وليس أمر تشغيل.
+# الحل في لوحة Render: إما (1) Static Site — Publish: dist، وامسح Start Command،
+# أو (2) إن بقيت على Web Service: Start Command = npm start (وليس ./dist).
+#
+# تشخيص سابق: "Running 'npm run'" — اضبط Start Command إلى npm start كاملاً وليس npm run فقط.
+#
+# بعد إنشاء الخدمة، اضبط VITE_SITE_URL في لوحة التحكم إلى URL علني بدون شرطة ختامية.
+services:
+  - type: web
+    name: my-websit
+    runtime: static
+    rootDir: .
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_SITE_URL
+        sync: false
+      - key: VITE_GTM_ID
+        sync: false
+    routes:
+      # لا تُطبَّق هذه القاعدة على مسارات توجد عليها ملفات حقيقية (مثل `/` أو `/ar/` أو الأصول)
+      # — راجع توثيق Render: redirects-rewrites
+      - type: rewrite
+        source: /*
+        destination: /index.html

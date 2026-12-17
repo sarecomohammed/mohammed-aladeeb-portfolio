@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 2%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 20%;
+    --input: 0 0% 15%;
+    --ring: 0 100% 50%;
+    --radius: 0rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-[#050505] text-[#f5f5f5] antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  html[lang='ar'] body {
+    font-family: 'Cairo', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] h4,
+  html[lang='ar'] h5,
+  html[lang='ar'] h6 {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer components {
+  .text-gradient {
+    background: linear-gradient(135deg, #ff0000 0%, #ff4444 50%, #ff0000 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .glow-red {
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.3),
+                0 0 40px rgba(255, 0, 0, 0.2),
+                0 0 60px rgba(255, 0, 0, 0.1);
+  }
+  
+  .glow-red-text {
+    text-shadow: 0 0 10px rgba(255, 0, 0, 0.5),
+                 0 0 20px rgba(255, 0, 0, 0.3),
+                 0 0 30px rgba(255, 0, 0, 0.2);
+  }
+  
+  .border-glow {
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.1);
+  }
+  
+  .line-red {
+    background: linear-gradient(180deg, #ff0000 0%, #ff0000 100%);
+  }
+  
+  .btn-primary {
+    @apply bg-red-600 text-white px-8 py-4 font-semibold tracking-wider uppercase;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:bg-red-700 hover:scale-105;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+  }
+
+  html[lang='ar'] .btn-primary,
+  html[lang='ar'] .btn-secondary {
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+  
+  .btn-secondary {
+    @apply border-2 border-red-600 text-white px-8 py-4 font-semibold tracking-wider uppercase;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:bg-red-600 hover:scale-105;
+  }
+  
+  .card-dark {
+    @apply bg-[#0a0a0a] border border-red-900/30;
+    @apply transition-all duration-300 ease-out;
+  }
+  
+  .card-dark:hover {
+    @apply border-red-600/50;
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.15);
+  }
+  
+  .section-padding {
+    @apply px-6 sm:px-8 lg:px-16 xl:px-24;
+  }
+  
+  .heading-xl {
+    @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl;
+    font-family: 'Bebas Neue', sans-serif;
+    line-height: 0.9;
+  }
+  
+  html[lang='ar'] .heading-xl {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+  }
+  
+  .heading-lg {
+    @apply text-4xl sm:text-5xl md:text-6xl lg:text-7xl;
+    font-family: 'Bebas Neue', sans-serif;
+    line-height: 0.95;
+  }
+
+  html[lang='ar'] .heading-lg {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.08;
+  }
+  
+  .heading-md {
+    @apply text-3xl sm:text-4xl md:text-5xl;
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  html[lang='ar'] .heading-md {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  
+  .text-body {
+    @apply text-sm sm:text-base leading-relaxed;
+    font-family: 'Inter', sans-serif;
+  }
+
+  html[lang='ar'] .text-body {
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .font-display {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  html[lang='ar'] .font-display {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .locale-uppercase-nav {
+    @apply uppercase tracking-wider;
+  }
+
+  html[lang='ar'] .locale-uppercase-nav {
+    text-transform: none;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-subtitle {
+    @apply uppercase;
+  }
+
+  html[lang='ar'] .hero-subtitle {
+    text-transform: none;
+    letter-spacing: 0.05em;
+  }
+
+  html[lang='ar'] .hero-years-badge {
+    letter-spacing: 0.04em;
+  }
+}
+
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  
+  @keyframes glow {
+    from {
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+    }
+    to {
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.4);
+    }
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ff0000;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #cc0000;
+}
+
+/* Selection */
+::selection {
+  background: rgba(255, 0, 0, 0.3);
+  color: #ffffff;
+}
